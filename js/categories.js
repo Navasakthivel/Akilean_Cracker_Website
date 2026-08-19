@@ -1,0 +1,23 @@
+const categories = [
+    { id: "all", name: "ALL" },
+    { id: "one-sound", name: "ONE SOUND CRACKERS" },
+    { id: "chorsa-deluxe", name: "CHORSA AND DELUXE CRACKERS" },
+    { id: "wala", name: "WALA CRACKERS" },
+    { id: "bijili", name: "BIJILI CRACKERS" },
+    { id: "bomb", name: "BOMB CRACKERS" },
+    { id: "paper-bomb", name: "PAPER BOMB" },
+    { id: "flower-pots", name: "FLOWER POTS" },
+    { id: "ground-chakkers", name: "GROUND CHAKKERS" },
+    { id: "twinkling-stars", name: "TWINKLING STARS" },
+    { id: "night-fountains", name: "NIGHT FOUNTAINS" },
+    { id: "night-spl", name: "NIGHT (SPL)" },
+    { id: "kids-special", name: "KIDS SPECIAL" },
+    { id: "pencil", name: "PENCIL CRACKERS" },
+    { id: "rockets", name: "ROCKETS" },
+    { id: "sky-shots", name: "SKY SHOTS" },
+    { id: "fancy-pipe", name: "FANCY PIPE" },
+    { id: "wow-star", name: "4\" FANCY SPL (WOW STAR)" },
+    { id: "multi-color", name: "MULTI COLOR" },
+    { id: "sparklers", name: "SPARKLERS" },
+    { id: "match-box", name: "MATCH BOX" }
+];

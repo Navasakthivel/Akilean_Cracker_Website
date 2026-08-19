@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Akilen Cracker - Wholesale & Retails</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="assets/icon/icon.png">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+    <!-- Sticky Header -->
+    <header class="site-header">
+        <div class="container">
+            <div class="header-top">
+                <!-- Mobile Menu Toggle (Left) -->
+                <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Open Categories">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+
+                <div class="brand">
+                    <!-- Placeholder for Logo -->
+                    <!-- <img src="assets/logo.png" alt="Akilen Cracker" width="40" height="40"> -->
+                    <div class="brand-info">
+                        <h1>AKILEN CRACKER</h1>
+                        <p>WHOLESALE & RETAILS | Madathupatti Village, Sivakasi</p>
+                    </div>
+                </div>
+
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <span class="contact-label">WhatsApp</span>
+                        <span>9345557536</span>
+                    </div>
+                    <div class="contact-item">
+                        <span class="contact-label">Call Us</span>
+                        <span>9345557536 / 9092075536</span>
+                    </div>
+                </div>
+
+                <!-- Mobile Cart Icon (Right) -->
+                <a href="pages/billing.html" class="mobile-cart-toggle" aria-label="View Cart" style="text-decoration: none;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="9" cy="21" r="1"></circle>
+                        <circle cx="20" cy="21" r="1"></circle>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                    </svg>
+                    <span class="cart-badge" id="mobile-cart-badge">0</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="search-container">
+            <div class="container">
+                <div class="search-input-wrapper">
+                    <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="searchInput" class="search-input" placeholder="Search for crackers... (e.g. Agni bomb)">
+                </div>
+            </div>
+        </div>
+        
+        <!-- Category Navigation (Sticky with Header) -->
+        <nav class="category-nav">
+            <div class="container">
+                <ul class="category-list" id="desktopCategoryList">
+                    <!-- Categories rendered via JS -->
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Mobile Category Drawer -->
+    <div class="mobile-drawer-overlay" id="mobileDrawerOverlay"></div>
+    <div class="mobile-drawer" id="mobileDrawer">
+        <div class="drawer-header">
+            <h2>Categories</h2>
+            <button class="drawer-close" id="drawerCloseBtn">&times;</button>
+        </div>
+        <div class="drawer-content" id="mobileCategoryList">
+            <!-- Mobile Accordion Categories rendered via JS -->
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="container">
+        <div class="main-layout">
+            
+            <!-- Products Area -->
+            <section class="products-section">
+                <h2 class="section-title" id="currentCategoryTitle">ALL (126)</h2>
+                <div class="products-grid" id="productsGrid">
+                    <!-- Products rendered via JS -->
+                </div>
+            </section>
+
+            <!-- Desktop Cart Sidebar -->
+            <aside class="cart-sidebar">
+                <div class="cart-header">
+                    <h2>Your Cart</h2>
+                    <span class="cart-badge" id="desktop-cart-badge" style="position: static;">0</span>
+                </div>
+                
+                <div class="cart-items" id="cartItemsContainer">
+                    <!-- Cart items rendered via JS -->
+                </div>
+
+                <div class="cart-summary">
+                    <div class="summary-row">
+                        <span>Original Total</span>
+                        <span id="cartOriginalTotal">₹0.00</span>
+                    </div>
+                    <div class="summary-row discount">
+                        <span>Total Discount (80%)</span>
+                        <span id="cartDiscountTotal">-₹0.00</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span>FINAL PAYABLE</span>
+                        <span id="cartFinalTotal">₹0.00</span>
+                    </div>
+                    <a href="pages/billing.html" class="btn btn-gold checkout-btn" id="checkoutBtn">FINAL CHECK</a>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- Site Footer -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-content">
+                <h2>AKILEN CRACKER</h2>
+                <p>Madathupatti Village, Sivakasi</p>
+                <p>9345557536 / 9092075536</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Mobile Sticky Cart Summary -->
+    <div class="mobile-sticky-cart" id="mobileStickyCart">
+        <div class="mobile-cart-info">
+            <span id="mobileCartItemCount">0</span> Items | Final <span class="mobile-cart-total" id="mobileCartFinalTotal">₹0.00</span>
+        </div>
+        <a href="pages/billing.html" class="btn btn-gold">VIEW CART</a>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/categories.js"></script>
+    <script src="js/products.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

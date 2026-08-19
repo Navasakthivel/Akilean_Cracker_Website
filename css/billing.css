@@ -1,0 +1,315 @@
+/* Billing specific styles */
+body {
+    background-color: var(--white); /* Cleaner background for billing */
+}
+
+.billing-layout {
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 2rem;
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+}
+
+.invoice-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid var(--accent-gold);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.invoice-brand h1 {
+    color: var(--primary);
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+}
+
+.invoice-brand p {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+}
+
+.invoice-details {
+    text-align: right;
+}
+
+.invoice-details p {
+    margin-bottom: 0.25rem;
+    font-size: 0.875rem;
+}
+
+/* Desktop Table */
+.invoice-table-wrapper {
+    overflow-x: auto;
+    margin-bottom: 2rem;
+}
+
+.invoice-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px;
+}
+
+.invoice-table th,
+.invoice-table td {
+    padding: 1rem;
+    text-align: right;
+    border-bottom: 1px solid var(--border);
+}
+
+.invoice-table th {
+    background-color: var(--bg-color);
+    font-weight: 600;
+    color: var(--primary);
+}
+
+.invoice-table th:first-child,
+.invoice-table td:first-child,
+.invoice-table th:nth-child(2),
+.invoice-table td:nth-child(2) {
+    text-align: left;
+}
+
+.invoice-table th:last-child,
+.invoice-table td:last-child {
+    font-weight: 700;
+    color: var(--primary);
+}
+
+/* Mobile Stacked Cards */
+.mobile-invoice-cards {
+    display: none;
+    gap: 1rem;
+    flex-direction: column;
+    margin-bottom: 2rem;
+}
+
+.invoice-card {
+    background: var(--bg-color);
+    padding: 1rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+}
+
+.invoice-card-header {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px dashed var(--border);
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.invoice-card-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.875rem;
+    margin-bottom: 0.25rem;
+}
+
+.invoice-card-final {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 700;
+    color: var(--accent-red);
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border);
+}
+
+/* Invoice Summary */
+.invoice-summary {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 2rem;
+}
+
+.summary-box {
+    width: 300px;
+    background: var(--bg-color);
+    padding: 1.5rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+}
+
+.summary-box .summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    font-size: 1rem;
+}
+
+.summary-box .summary-row.discount {
+    color: var(--accent-green);
+}
+
+.summary-box .summary-row.total {
+    border-top: 2px solid var(--border);
+    padding-top: 1rem;
+    margin-top: 1rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+/* Actions */
+.invoice-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    align-items: center;
+}
+
+.whatsapp-btn {
+    background-color: #25D366; /* WhatsApp Green */
+    color: white;
+    width: 100%;
+    max-width: 400px;
+    padding: 1rem;
+    font-size: 1.125rem;
+}
+
+.whatsapp-btn:hover {
+    background-color: #1DA851;
+}
+
+.action-row {
+    display: flex;
+    gap: 1rem;
+    width: 100%;
+    max-width: 400px;
+}
+
+.action-row .btn {
+    flex: 1;
+}
+
+.whatsapp-instruction {
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    max-width: 400px;
+    margin-top: 0.5rem;
+}
+
+/* WhatsApp Processing Modal */
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.modal-overlay.active {
+    display: flex;
+}
+
+.modal-content {
+    background: var(--white);
+    padding: 2rem;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    width: 90%;
+    max-width: 400px;
+}
+
+.modal-title {
+    font-size: 1.25rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+    color: var(--primary);
+}
+
+.progress-list {
+    margin-bottom: 1.5rem;
+}
+
+.progress-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    color: var(--text-muted);
+    opacity: 0.5;
+    transition: opacity 0.3s;
+}
+
+.progress-item.done {
+    color: var(--accent-green);
+    opacity: 1;
+}
+
+.progress-item.active {
+    color: var(--primary);
+    opacity: 1;
+    font-weight: 600;
+}
+
+.spinner {
+    width: 16px; height: 16px;
+    border: 2px solid var(--border);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* State changes */
+#whatsappOpenedState {
+    display: none;
+    text-align: center;
+    margin-top: 2rem;
+    padding: 2rem;
+    background: #F0FDF4;
+    border: 1px solid #BBF7D0;
+    border-radius: var(--radius);
+}
+
+#whatsappOpenedState.active {
+    display: block;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .billing-layout {
+        padding: 1rem;
+        margin: 1rem;
+    }
+    
+    .invoice-header {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    
+    .invoice-details {
+        text-align: center;
+        width: 100%;
+    }
+    
+    .invoice-table-wrapper {
+        display: none;
+    }
+    
+    .mobile-invoice-cards {
+        display: flex;
+    }
+    
+    .invoice-summary {
+        justify-content: center;
+    }
+    
+    .summary-box {
+        width: 100%;
+    }
+}

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Invoice - Akilen Cracker</title>
+    <link rel="icon" type="image/png" href="../assets/icon/icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/billing.css">
+    <!-- Scripts for PDF generation (using CDN) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="billing-layout">
+            
+            <div id="invoiceContent">
+                <header class="invoice-header">
+                    <div class="invoice-brand">
+                        <h1>AKILEN CRACKER</h1>
+                        <p>WHOLESALE & RETAILS | Madathupatti Village, Sivakasi</p>
+                    </div>
+                    <div class="invoice-details">
+                        <p><strong>WhatsApp:</strong> 9345557536</p>
+                        <p><strong>Contact:</strong> 9345557536 / 9092075536</p>
+                        <p style="margin-top: 1rem;"><strong>Invoice No:</strong> <span id="invoiceNo">AK-...</span></p>
+                        <p><strong>Date:</strong> <span id="invoiceDate">...</span></p>
+                    </div>
+                </header>
+
+                <!-- Desktop Table -->
+                <div class="invoice-table-wrapper">
+                    <table class="invoice-table">
+                        <thead>
+                            <tr>
+                                <th>S.No</th>
+                                <th>Product</th>
+                                <th>Qty</th>
+                                <th>Original Rate</th>
+                                <th>Original Total</th>
+                                <th>Discount</th>
+                                <th>Final Rate</th>
+                                <th>Final Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="invoiceTableBody">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Mobile Cards -->
+                <div class="mobile-invoice-cards" id="mobileInvoiceCards">
+                    <!-- Populated via JS -->
+                </div>
+
+                <div class="invoice-summary">
+                    <div class="summary-box">
+                        <div class="summary-row">
+                            <span>Original Total</span>
+                            <span id="billOriginalTotal">₹0.00</span>
+                        </div>
+                        <div class="summary-row discount">
+                            <span>80% Discount</span>
+                            <span id="billDiscountTotal">-₹0.00</span>
+                        </div>
+                        <div class="summary-row total">
+                            <span>FINAL PAYABLE</span>
+                            <span id="billFinalTotal">₹0.00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="invoice-actions" id="actionContainer">
+                <button class="btn whatsapp-btn" id="sendWhatsAppBtn">
+                    SEND BILL TO OWNER
+                </button>
+                <div class="action-row">
+                    <button class="btn btn-outline" id="downloadPdfBtn">Download Bill PDF</button>
+                    <a href="../index.html" class="btn btn-outline">Back to Shop</a>
+                </div>
+                <p class="whatsapp-instruction">
+                    After WhatsApp opens, review the message and press Send. To share the PDF, use Download Bill PDF and attach it manually in WhatsApp.
+                </p>
+            </div>
+
+            <!-- State after opening WhatsApp -->
+            <div id="whatsappOpenedState">
+                <h3>WhatsApp Opened</h3>
+                <p style="margin-bottom: 1rem;">WhatsApp has been opened with your order message. Review the message and press Send.</p>
+                <p style="color: var(--text-muted); margin-bottom: 1.5rem;"><strong>Status:</strong> WAITING FOR CUSTOMER TO SEND</p>
+                <div class="action-row" style="margin: 0 auto;">
+                    <button class="btn btn-gold" id="downloadPdfBtn2">Download Bill PDF</button>
+                    <a href="../index.html" class="btn btn-outline">Back to Shop</a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- WhatsApp Processing Modal -->
+    <div class="modal-overlay" id="whatsappModal">
+        <div class="modal-content">
+            <h3 class="modal-title">Preparing WhatsApp Order</h3>
+            <div class="progress-list">
+                <div class="progress-item" id="step1">
+                    <span class="icon">○</span> Bill generated
+                </div>
+                <div class="progress-item" id="step2">
+                    <span class="icon">○</span> Invoice ready
+                </div>
+                <div class="progress-item" id="step3">
+                    <span class="icon">○</span> Order message prepared
+                </div>
+                <div class="progress-item" id="step4">
+                    <span class="icon">○</span> Owner WhatsApp confirmed
+                </div>
+                <div class="progress-item active" id="step5" style="display: none;">
+                    <div class="spinner"></div> Opening WhatsApp...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PDF Invoice Template (Hidden) -->
+    <div id="invoice-pdf-template" class="pdf-template">
+        <div class="pdf-header">
+            <h2>AKILEN CRACKER</h2>
+            <p>Madathupatti Village, Sivakasi</p>
+            <p>Contact: 9345557536 / 9092075536</p>
+        </div>
+        <div class="pdf-meta">
+            <div><strong>Invoice No:</strong> <span id="pdfInvoiceNo"></span></div>
+            <div><strong>Date:</strong> <span id="pdfInvoiceDate"></span></div>
+        </div>
+        <table class="pdf-table">
+            <thead>
+                <tr>
+                    <th>S.No</th>
+                    <th>Particulars</th>
+                    <th>Qty</th>
+                    <th>Rate</th>
+                    <th>Amount</th>
+                    <th>Disc%</th>
+                    <th>Net Rate</th>
+                    <th>Net Amt</th>
+                </tr>
+            </thead>
+            <tbody id="pdfTableBody">
+                <!-- Injected via JS -->
+            </tbody>
+        </table>
+        <div class="pdf-summary">
+            <div class="pdf-summary-row">
+                <span>Original Total:</span>
+                <span id="pdfOriginalTotal"></span>
+            </div>
+            <div class="pdf-summary-row">
+                <span>Discount (80%):</span>
+                <span id="pdfDiscountTotal" style="color: green;"></span>
+            </div>
+            <div class="pdf-summary-row pdf-summary-final">
+                <span>Final Payable Amount:</span>
+                <span id="pdfFinalTotal"></span>
+            </div>
+        </div>
+        <div class="pdf-footer">
+            <p>Thank you for shopping with us!</p>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="../js/products.js"></script>
+    <script src="../js/cart.js"></script>
+    <script src="../js/pdf.js"></script>
+    <script src="../js/whatsapp.js"></script>
+    <script src="../js/billing.js"></script>
+</body>
+</html>
