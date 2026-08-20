@@ -167,3 +167,9 @@ const products = [
     { id: 125, serialNo: 125, categoryId: "match-box", categoryName: "MATCH BOX", name: "Super Deluxe", unit: "1 Box", originalPrice: 450, image: "assets/products/placeholder.svg" },
     { id: 126, serialNo: 126, categoryId: "match-box", categoryName: "MATCH BOX", name: "Mega Deluxe", unit: "1 Box", originalPrice: 1250, image: "assets/products/placeholder.svg" }
 ];
+
+// Shared with Netlify Functions so client and server price from one catalog.
+// The browser has no `module`, so this is a no-op there.
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { products };
+}

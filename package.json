@@ -1,0 +1,12 @@
+{
+  "name": "akilen-cracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Akilen Cracker storefront and order pipeline",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.3.0"
+  }
+}
