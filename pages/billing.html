@@ -76,55 +76,85 @@
                 </div>
             </div>
 
+            <!-- Customer Details -->
+            <div class="checkout-form" id="checkoutForm">
+                <h3 class="checkout-title">Your Details</h3>
+
+                <div class="form-field">
+                    <label for="custName">Full Name <span class="req">*</span></label>
+                    <input type="text" id="custName" name="name" autocomplete="name"
+                           maxlength="80" placeholder="e.g. Ravi Kumar">
+                    <span class="field-error" id="errName"></span>
+                </div>
+
+                <div class="form-field">
+                    <label for="custPhone">WhatsApp / Phone Number <span class="req">*</span></label>
+                    <input type="tel" id="custPhone" name="phone" autocomplete="tel"
+                           inputmode="numeric" maxlength="15" placeholder="10-digit mobile number">
+                    <span class="field-error" id="errPhone"></span>
+                </div>
+
+                <div class="form-field">
+                    <label>How would you like to receive your order? <span class="req">*</span></label>
+                    <div class="fulfillment-toggle">
+                        <label class="radio-option">
+                            <input type="radio" name="fulfillment" value="delivery" checked>
+                            <span>Delivery</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="fulfillment" value="pickup">
+                            <span>Pickup from shop</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-field" id="addressGroup">
+                    <label for="custAddress">Delivery Address <span class="req">*</span></label>
+                    <textarea id="custAddress" name="address" rows="3" maxlength="300"
+                              autocomplete="street-address"
+                              placeholder="House / street, village or town, district, PIN code"></textarea>
+                    <span class="field-error" id="errAddress"></span>
+                </div>
+
+                <p class="form-note" id="pickupNote" hidden>
+                    Collect from Madathupatti Village, Sivakasi. We will call you when your order is ready.
+                </p>
+            </div>
+
             <!-- Actions -->
             <div class="invoice-actions" id="actionContainer">
-                <button class="btn whatsapp-btn" id="sendWhatsAppBtn">
-                    SEND BILL TO OWNER
+                <button class="btn whatsapp-btn" id="placeOrderBtn">
+                    PLACE ORDER
                 </button>
                 <div class="action-row">
                     <button class="btn btn-outline" id="downloadPdfBtn">Download Bill PDF</button>
                     <a href="../index.html" class="btn btn-outline">Back to Shop</a>
                 </div>
                 <p class="whatsapp-instruction">
-                    After WhatsApp opens, review the message and press Send. To share the PDF, use Download Bill PDF and attach it manually in WhatsApp.
+                    Your order is saved first, then WhatsApp opens with the full details already filled in. All you do is press Send.
                 </p>
+                <p class="form-error" id="submitError" hidden></p>
             </div>
 
-            <!-- State after opening WhatsApp -->
+            <!-- Confirmation, shown once the order is saved -->
             <div id="whatsappOpenedState">
-                <h3>WhatsApp Opened</h3>
-                <p style="margin-bottom: 1rem;">WhatsApp has been opened with your order message. Review the message and press Send.</p>
-                <p style="color: var(--text-muted); margin-bottom: 1.5rem;"><strong>Status:</strong> WAITING FOR CUSTOMER TO SEND</p>
+                <h3>Order Placed</h3>
+                <p style="margin-bottom: 0.5rem;">
+                    Your order <strong id="confirmInvoiceNo">—</strong> has been saved.
+                </p>
+                <p style="margin-bottom: 1rem;">
+                    WhatsApp has opened with your full order details. <strong>Please press Send</strong> to notify the shop.
+                </p>
+                <p id="waFallback" hidden style="margin-bottom: 1rem;">
+                    WhatsApp did not open automatically.
+                    <a href="#" id="waFallbackLink" target="_blank" rel="noopener">Tap here to open WhatsApp</a>.
+                </p>
                 <div class="action-row" style="margin: 0 auto;">
                     <button class="btn btn-gold" id="downloadPdfBtn2">Download Bill PDF</button>
                     <a href="../index.html" class="btn btn-outline">Back to Shop</a>
                 </div>
             </div>
 
-        </div>
-    </div>
-
-    <!-- WhatsApp Processing Modal -->
-    <div class="modal-overlay" id="whatsappModal">
-        <div class="modal-content">
-            <h3 class="modal-title">Preparing WhatsApp Order</h3>
-            <div class="progress-list">
-                <div class="progress-item" id="step1">
-                    <span class="icon">○</span> Bill generated
-                </div>
-                <div class="progress-item" id="step2">
-                    <span class="icon">○</span> Invoice ready
-                </div>
-                <div class="progress-item" id="step3">
-                    <span class="icon">○</span> Order message prepared
-                </div>
-                <div class="progress-item" id="step4">
-                    <span class="icon">○</span> Owner WhatsApp confirmed
-                </div>
-                <div class="progress-item active" id="step5" style="display: none;">
-                    <div class="spinner"></div> Opening WhatsApp...
-                </div>
-            </div>
         </div>
     </div>
 
@@ -138,6 +168,12 @@
         <div class="pdf-meta">
             <div><strong>Invoice No:</strong> <span id="pdfInvoiceNo"></span></div>
             <div><strong>Date:</strong> <span id="pdfInvoiceDate"></span></div>
+        </div>
+        <div class="pdf-customer" id="pdfCustomer" style="display: none;">
+            <div><strong>Customer:</strong> <span id="pdfCustName"></span></div>
+            <div><strong>Phone:</strong> <span id="pdfCustPhone"></span></div>
+            <div><strong>Mode:</strong> <span id="pdfCustMode"></span></div>
+            <div id="pdfCustAddressRow"><strong>Address:</strong> <span id="pdfCustAddress"></span></div>
         </div>
         <table class="pdf-table">
             <thead>
@@ -178,12 +214,13 @@
     <!-- Toast Notifications -->
     <div class="toast-container" id="toastContainer"></div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- jsPDF and html2canvas are already loaded in <head>; loading them twice
+         doubled the page weight for no benefit. -->
     <script src="../js/products.js"></script>
     <script src="../js/cart.js"></script>
     <script src="../js/pdf.js"></script>
     <script src="../js/whatsapp.js"></script>
     <script src="../js/billing.js"></script>
+    <script src="../js/checkout.js"></script>
 </body>
 </html>

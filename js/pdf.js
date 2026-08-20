@@ -6,10 +6,34 @@ window.generateAndDownloadPDF = async () => {
         // 1. Populate the template with current data
         const cart = getCart();
         const totals = calculateCartTotals();
-        const invoiceMeta = window.currentInvoiceMeta || { invoiceNo: 'N/A', formattedDate: new Date().toLocaleDateString() };
-        
-        document.getElementById('pdfInvoiceNo').textContent = invoiceMeta.invoiceNo;
-        document.getElementById('pdfInvoiceDate').textContent = invoiceMeta.formattedDate;
+        // Once the order is saved, currentOrder carries the server-issued invoice
+        // number and the customer block. Before that the bill is a preview.
+        const order = window.currentOrder;
+        const invoiceNo = (order && order.invoiceNo) ||
+            document.getElementById('invoiceNo').textContent.trim() || 'PREVIEW';
+        const formattedDate = window.invoiceDisplayDate ||
+            new Date().toLocaleDateString('en-IN');
+
+        document.getElementById('pdfInvoiceNo').textContent = invoiceNo;
+        document.getElementById('pdfInvoiceDate').textContent = formattedDate;
+
+        const customerBlock = document.getElementById('pdfCustomer');
+        if (customerBlock) {
+            const customer = order && order.customer;
+            if (customer) {
+                const isPickup = customer.fulfillment === 'pickup';
+                document.getElementById('pdfCustName').textContent = customer.name || '';
+                document.getElementById('pdfCustPhone').textContent = customer.phone || '';
+                document.getElementById('pdfCustMode').textContent =
+                    isPickup ? 'Pickup from shop' : 'Delivery';
+                document.getElementById('pdfCustAddress').textContent = customer.address || '';
+                document.getElementById('pdfCustAddressRow').style.display =
+                    isPickup ? 'none' : '';
+                customerBlock.style.display = '';
+            } else {
+                customerBlock.style.display = 'none';
+            }
+        }
         
         const tbody = document.getElementById('pdfTableBody');
         tbody.innerHTML = '';
@@ -27,8 +51,8 @@ window.generateAndDownloadPDF = async () => {
             tr.innerHTML = `
                 <td>${sno}</td>
                 <td>
-                    <strong>${product.name}</strong><br>
-                    <small style="color: #666;">${product.tamilName}</small>
+                    <strong>${product.name}</strong>
+                    ${product.tamilName ? `<br><small style="color: #666;">${product.tamilName}</small>` : ''}
                 </td>
                 <td>${item.quantity}</td>
                 <td>${formatCurrency(product.originalPrice)}</td>
@@ -72,7 +96,7 @@ window.generateAndDownloadPDF = async () => {
         
         pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
         
-        const filename = `Akilen_Cracker_Order_${invoiceMeta.invoiceNo}.pdf`;
+        const filename = `Akilen_Cracker_Order_${invoiceNo}.pdf`;
         pdf.save(filename);
         
         return true;

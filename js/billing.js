@@ -10,41 +10,22 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
 
-    // Generate Invoice Number and Date
-    const generateInvoiceMeta = () => {
-        let lastInvoiceStr = localStorage.getItem('akilen_last_invoice');
-        let nextNumber = 1;
-        
-        if (lastInvoiceStr) {
-            nextNumber = parseInt(lastInvoiceStr) + 1;
-        } else {
-            // For demo purposes, start at a random realistic number
-            nextNumber = 1250;
-        }
-        
-        localStorage.setItem('akilen_last_invoice', nextNumber.toString());
-        
-        const pad = (num, size) => {
-            let s = num + "";
-            while (s.length < size) s = "0" + s;
-            return s;
-        }
-        
-        const invoiceNo = `AK-2026-${pad(nextNumber, 6)}`;
-        document.getElementById('invoiceNo').textContent = invoiceNo;
-        
-        const date = new Date();
-        const formattedDate = date.toLocaleDateString('en-IN', {
+    // The invoice number is issued by the server when the order is saved, so it
+    // stays blank until then. The previous localStorage counter was per-browser
+    // and handed every first-time visitor the same number (AK-2026-001250), as
+    // well as burning a number on every page refresh.
+    const showInvoiceDate = () => {
+        const formattedDate = new Date().toLocaleDateString('en-IN', {
             year: 'numeric',
             month: 'long',
             day: 'numeric'
         });
         document.getElementById('invoiceDate').textContent = formattedDate;
-        
-        return { invoiceNo, formattedDate };
+        return formattedDate;
     };
 
-    const invoiceMeta = generateInvoiceMeta();
+    const formattedDate = showInvoiceDate();
+    document.getElementById('invoiceNo').textContent = '—';
 
     // Render Invoice Table and Cards
     const renderInvoice = () => {
@@ -71,7 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <td>${sno}</td>
                 <td>
                     <div style="font-weight: 600;">${product.name}</div>
-                    <div style="font-size: 0.875rem; color: var(--text-muted);">${product.tamilName}</div>
+                    ${product.tamilName ? `<div style="font-size: 0.875rem; color: var(--text-muted);">${product.tamilName}</div>` : ''}
                 </td>
                 <td>${item.quantity}</td>
                 <td>${formatCurrency(product.originalPrice)}</td>
@@ -116,7 +97,9 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     renderInvoice();
-    
-    // Store globally for other scripts (pdf, whatsapp)
-    window.currentInvoiceMeta = invoiceMeta;
+
+    // Shared with js/pdf.js and js/checkout.js. currentOrder is filled in only
+    // after the server saves the order and issues a real invoice number.
+    window.invoiceDisplayDate = formattedDate;
+    window.currentOrder = null;
 });

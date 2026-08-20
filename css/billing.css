@@ -196,72 +196,128 @@ body {
     margin-top: 0.5rem;
 }
 
-/* WhatsApp Processing Modal */
-.modal-overlay {
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0,0,0,0.5);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
+/* Checkout form */
+.checkout-form {
+    max-width: 520px;
+    margin: 0 auto 2rem;
+    padding: 1.5rem;
+    background: var(--bg-color);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
 }
 
-.modal-overlay.active {
-    display: flex;
-}
-
-.modal-content {
-    background: var(--white);
-    padding: 2rem;
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-lg);
-    width: 90%;
-    max-width: 400px;
-}
-
-.modal-title {
-    font-size: 1.25rem;
-    margin-bottom: 1.5rem;
-    text-align: center;
+.checkout-title {
+    font-size: 1.125rem;
+    margin-bottom: 1.25rem;
     color: var(--primary);
 }
 
-.progress-list {
-    margin-bottom: 1.5rem;
+.form-field {
+    margin-bottom: 1.25rem;
 }
 
-.progress-item {
+.form-field[hidden] {
+    display: none;
+}
+
+.form-field label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--primary);
+    margin-bottom: 0.375rem;
+}
+
+.form-field .req {
+    color: var(--accent-red);
+}
+
+.form-field input[type="text"],
+.form-field input[type="tel"],
+.form-field textarea {
+    width: 100%;
+    padding: 0.75rem;
+    font-family: inherit;
+    font-size: 1rem;
+    color: var(--text-main);
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+
+.form-field input:focus,
+.form-field textarea:focus {
+    outline: none;
+    border-color: var(--accent-gold);
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+}
+
+.form-field input.has-error,
+.form-field textarea.has-error {
+    border-color: var(--accent-red);
+}
+
+.form-field textarea {
+    resize: vertical;
+}
+
+.field-error {
+    display: block;
+    min-height: 1rem;
+    margin-top: 0.25rem;
+    font-size: 0.8125rem;
+    color: var(--accent-red);
+}
+
+.fulfillment-toggle {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.radio-option {
+    flex: 1;
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    margin-bottom: 0.75rem;
+    padding: 0.75rem;
+    font-weight: 400;
+    margin-bottom: 0;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+}
+
+.radio-option:has(input:checked) {
+    border-color: var(--accent-gold);
+    background: #FFFBEB;
+}
+
+.form-note {
+    font-size: 0.875rem;
     color: var(--text-muted);
-    opacity: 0.5;
-    transition: opacity 0.3s;
 }
 
-.progress-item.done {
-    color: var(--accent-green);
-    opacity: 1;
+.form-error {
+    max-width: 400px;
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    color: #991B1B;
+    text-align: center;
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    border-radius: var(--radius-sm);
 }
 
-.progress-item.active {
-    color: var(--primary);
-    opacity: 1;
-    font-weight: 600;
+.form-error[hidden] {
+    display: none;
 }
 
-.spinner {
-    width: 16px; height: 16px;
-    border: 2px solid var(--border);
-    border-top-color: var(--primary);
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-    to { transform: rotate(360deg); }
+/* PDF customer block */
+.pdf-customer {
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
 }
 
 /* State changes */
