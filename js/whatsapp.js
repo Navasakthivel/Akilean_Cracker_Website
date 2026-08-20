@@ -1,93 +1,164 @@
-document.addEventListener('DOMContentLoaded', () => {
-    const sendWhatsAppBtn = document.getElementById('sendWhatsAppBtn');
-    if (!sendWhatsAppBtn) return;
+/**
+ * WhatsApp order hand-off — shared by the checkout page and the admin panel.
+ *
+ * Replaces the previous fake five-step "Preparing WhatsApp Order" modal, which
+ * force-downloaded a PDF the customer never asked for as a side effect of
+ * clicking "Send bill to owner". PDF generation now happens only via the
+ * explicit "Download Bill PDF" button handled in js/pdf.js.
+ *
+ * Loaded as a classic script in the browser; also require()-able from Node for
+ * unit tests via the module.exports guard at the bottom.
+ */
+(function (root) {
+    'use strict';
 
-    const modal = document.getElementById('whatsappModal');
-    const steps = [
-        document.getElementById('step1'),
-        document.getElementById('step2'),
-        document.getElementById('step3'),
-        document.getElementById('step4'),
-        document.getElementById('step5')
-    ];
-    
-    const ownerWhatsAppNumber = "919345557536"; // Use correct format for wa.me link
+    /**
+     * WhatsApp silently truncates very long prefilled text. URL-encoding makes
+     * this worse than it looks: a newline becomes %0A and the rupee sign
+     * becomes %E2%82%B9 — nine characters for one glyph — which is why this
+     * module writes "Rs." throughout.
+     */
+    const MAX_ENCODED_LEN = 3500;
 
-    const buildWhatsAppMessage = () => {
-        const cart = getCart();
-        const totals = calculateCartTotals();
-        const invoiceMeta = window.currentInvoiceMeta;
-        
-        let message = `Hello AKILEN CRACKER,\n\nI would like to place an order.\n\n`;
-        message += `Invoice No: ${invoiceMeta.invoiceNo}\n`;
-        message += `Total Items: ${totals.totalItems}\n\n`;
-        
-        // Add itemized list to the whatsapp message as well for clarity
-        message += `--- ORDER DETAILS ---\n`;
-        cart.forEach((item, index) => {
-            const product = getProductById(item.productId);
-            if (product) {
-                const { finalPrice } = calculateProductDiscount(product.originalPrice);
-                message += `${index + 1}. ${product.name} (Qty: ${item.quantity}) - ₹${finalPrice * item.quantity}\n`;
-            }
+    const money = (n) => 'Rs.' + Number(n || 0).toFixed(2);
+
+    function formatDate(value) {
+        const d = value instanceof Date ? value : new Date(value);
+        if (isNaN(d.getTime())) return '';
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+    }
+
+    /**
+     * Render the message with at most `itemLimit` line items.
+     * Header, customer block and totals are never dropped — only the item list
+     * shrinks, because those are the parts the owner cannot work without.
+     */
+    function renderMessage(order, itemLimit) {
+        const customer = order.customer || {};
+        const totals = order.totals || {};
+        const items = order.items || [];
+        const isPickup = customer.fulfillment === 'pickup';
+
+        const lines = [];
+
+        lines.push('AKILEN CRACKER - NEW ORDER');
+        lines.push('');
+        lines.push('Invoice: ' + (order.invoiceNo || '-'));
+        lines.push('Date: ' + formatDate(order.createdAt || new Date()));
+        lines.push('');
+        lines.push('--- CUSTOMER ---');
+        lines.push('Name: ' + (customer.name || '-'));
+        lines.push('Phone: ' + (customer.phone || '-'));
+        lines.push('Mode: ' + (isPickup ? 'Pickup from shop' : 'Delivery'));
+        if (!isPickup && customer.address) {
+            lines.push('Address: ' + customer.address);
+        }
+        lines.push('');
+        lines.push('--- ORDER (' + (totals.totalItems || 0) + ' items) ---');
+
+        const shown = items.slice(0, itemLimit);
+        shown.forEach(function (item, i) {
+            lines.push(
+                (i + 1) + '. ' + item.name +
+                ' x' + item.quantity +
+                ' @ ' + money(item.originalRate) +
+                ' -' + (item.discountPercent || 0) + '%' +
+                ' = ' + money(item.lineTotal)
+            );
         });
-        message += `---------------------\n\n`;
-        
-        // Final Totals
-        message += `Original Amount: ₹${totals.originalTotal.toFixed(2)}\n`;
-        message += `80% Discount: ₹${totals.discountAmount.toFixed(2)}\n`;
-        message += `Final Payable Amount: ₹${totals.finalTotal.toFixed(2)}\n\n`;
-        
-        message += `Please confirm my order.`;
-        
-        return encodeURIComponent(message);
+
+        const hidden = items.length - shown.length;
+        if (hidden > 0) {
+            lines.push('... +' + hidden + ' more items - see invoice ' +
+                (order.invoiceNo || '') + ' in the admin panel');
+        }
+
+        lines.push('');
+        lines.push('Original Total: ' + money(totals.originalTotal));
+        lines.push('Discount: -' + money(totals.discountAmount));
+        lines.push('FINAL PAYABLE: ' + money(totals.finalTotal));
+        lines.push('');
+        lines.push('Please confirm this order.');
+
+        return lines.join('\n');
+    }
+
+    const encodedLength = (message) => encodeURIComponent(message).length;
+
+    /**
+     * Build the order message, shrinking the item list only as far as needed to
+     * fit inside the URL budget.
+     *
+     * @param {object} order  { invoiceNo, createdAt, customer, items, totals }
+     * @param {number} [itemLimit]  force a specific item count (mainly for tests)
+     * @returns {string} plain, unencoded message text
+     */
+    function buildOrderMessage(order, itemLimit) {
+        order = order || {};
+        const items = order.items || [];
+
+        if (itemLimit !== undefined) {
+            return renderMessage(order, itemLimit);
+        }
+
+        const full = renderMessage(order, items.length);
+        if (encodedLength(full) <= MAX_ENCODED_LEN) return full;
+
+        // Binary search for the largest item count that still fits.
+        let lo = 0;
+        let hi = items.length;
+        let best = renderMessage(order, 0);
+
+        while (lo <= hi) {
+            const mid = Math.floor((lo + hi) / 2);
+            const candidate = renderMessage(order, mid);
+            if (encodedLength(candidate) <= MAX_ENCODED_LEN) {
+                best = candidate;
+                lo = mid + 1;
+            } else {
+                hi = mid - 1;
+            }
+        }
+
+        return best;
+    }
+
+    /**
+     * @param {string} ownerNumber  country code first, punctuation tolerated
+     * @param {string} message      plain text
+     */
+    function buildWhatsAppUrl(ownerNumber, message) {
+        const digits = String(ownerNumber || '').replace(/\D/g, '');
+        return 'https://wa.me/' + digits + '?text=' + encodeURIComponent(message || '');
+    }
+
+    /**
+     * Navigate a tab that was opened synchronously during the click.
+     *
+     * Opening a tab AFTER an await loses user activation and gets blocked, so
+     * callers must claim the tab first and hand it here once the order is saved.
+     *
+     * @returns {boolean} false when the caller must show a visible fallback link
+     */
+    function openWhatsAppSafely(tab, url) {
+        if (tab && !tab.closed) {
+            tab.location.href = url;
+            return true;
+        }
+        return false;
+    }
+
+    const api = {
+        buildOrderMessage: buildOrderMessage,
+        buildWhatsAppUrl: buildWhatsAppUrl,
+        openWhatsAppSafely: openWhatsAppSafely,
+        MAX_ENCODED_LEN: MAX_ENCODED_LEN
     };
 
-    sendWhatsAppBtn.addEventListener('click', () => {
-        // Show modal
-        modal.classList.add('active');
-        
-        // Simulate processing steps
-        const processSteps = async () => {
-            for (let i = 0; i < 4; i++) {
-                // If we are at step 2 (Invoice ready), generate the PDF here!
-                if (i === 1) {
-                    await window.generateAndDownloadPDF();
-                } else {
-                    await new Promise(r => setTimeout(r, 400)); // 400ms per step
-                }
-                
-                steps[i].classList.add('done');
-                steps[i].innerHTML = `<span class="icon" style="color:var(--accent-green)">✓</span> ${steps[i].textContent.replace('○', '').trim()}`;
-            }
-            
-            // Show opening WhatsApp spinner
-            steps[4].style.display = 'flex';
-            
-            // Wait 800ms before actually opening
-            await new Promise(r => setTimeout(r, 800));
-            
-            // Alert user to attach the PDF
-            alert("Your PDF bill has been automatically downloaded!\n\nPlease attach it to the WhatsApp chat that is about to open.");
-            
-            const encodedMessage = buildWhatsAppMessage();
-            const waUrl = `https://wa.me/${ownerWhatsAppNumber}?text=${encodedMessage}`;
-            
-            // Navigate current window to bypass popup blockers instead of opening a new tab
-            window.location.href = waUrl;
-            
-            // Hide modal
-            modal.classList.remove('active');
-            
-            // Switch UI State
-            document.getElementById('actionContainer').style.display = 'none';
-            document.getElementById('whatsappOpenedState').classList.add('active');
-            
-            // Clear cart as the order has been initiated
-            // localStorage.removeItem('akilen_cart');
-            // Actually, keep cart until they confirm or maybe don't clear it so they don't lose it if wa fails
-        };
-        
-        processSteps();
-    });
-});
+    if (typeof module !== 'undefined' && module.exports) {
+        module.exports = api;
+    }
+
+    Object.assign(root, api);
+})(typeof window !== 'undefined' ? window : globalThis);
