@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orders - Akilen Cracker Admin</title>
+    <link rel="icon" type="image/png" href="../assets/icon/icon.png">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+
+    <!-- Boot / error state -->
+    <div class="admin-boot" id="bootPanel">
+        <p>Loading…</p>
+    </div>
+
+    <!-- Login -->
+    <div class="admin-login" id="loginPanel" hidden>
+        <form class="login-card" id="loginForm">
+            <h1>Akilen Cracker</h1>
+            <p class="login-sub">Owner sign in</p>
+
+            <div class="form-field">
+                <label for="loginEmail">Email</label>
+                <input type="email" id="loginEmail" autocomplete="username" required>
+            </div>
+
+            <div class="form-field">
+                <label for="loginPassword">Password</label>
+                <input type="password" id="loginPassword" autocomplete="current-password" required>
+            </div>
+
+            <button type="submit" class="btn btn-gold" id="loginBtn">Sign In</button>
+            <p class="login-error" id="loginError" hidden></p>
+        </form>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="admin-shell" id="dashboardPanel" hidden>
+        <header class="admin-header">
+            <div>
+                <h1>Orders</h1>
+                <p class="admin-sub" id="adminEmail"></p>
+            </div>
+            <div class="admin-header-actions">
+                <button class="btn btn-outline" id="refreshBtn">Refresh</button>
+                <button class="btn btn-outline" id="signOutBtn">Sign Out</button>
+            </div>
+        </header>
+
+        <section class="filter-bar">
+            <div class="filter-field">
+                <label for="filterSearch">Search</label>
+                <input type="search" id="filterSearch"
+                       placeholder="Invoice no, name or phone">
+            </div>
+            <div class="filter-field">
+                <label for="filterFrom">From</label>
+                <input type="date" id="filterFrom">
+            </div>
+            <div class="filter-field">
+                <label for="filterTo">To</label>
+                <input type="date" id="filterTo">
+            </div>
+            <div class="filter-field">
+                <label for="filterStatus">Status</label>
+                <select id="filterStatus">
+                    <option value="">All</option>
+                    <option value="pending">Pending</option>
+                    <option value="confirmed">Confirmed</option>
+                    <option value="delivered">Delivered</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+            </div>
+            <button class="btn btn-outline" id="clearFiltersBtn">Clear</button>
+        </section>
+
+        <p class="result-count" id="resultCount"></p>
+
+        <div class="orders-table-wrap">
+            <table class="orders-table">
+                <thead>
+                    <tr>
+                        <th>Invoice</th>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th>Phone</th>
+                        <th class="num">Amount</th>
+                        <th>Status</th>
+                        <th>WhatsApp</th>
+                    </tr>
+                </thead>
+                <tbody id="ordersBody"></tbody>
+            </table>
+            <p class="empty-state" id="emptyState" hidden>No orders match these filters.</p>
+        </div>
+    </div>
+
+    <!-- Order detail -->
+    <div class="detail-overlay" id="detailOverlay" hidden>
+        <div class="detail-panel" role="dialog" aria-modal="true" aria-labelledby="detailInvoice">
+            <header class="detail-header">
+                <h2 id="detailInvoice">—</h2>
+                <button class="icon-btn" id="detailClose" aria-label="Close">&times;</button>
+            </header>
+            <div class="detail-body" id="detailBody"></div>
+            <footer class="detail-footer">
+                <button class="btn whatsapp-btn" id="reopenWaBtn">Re-open WhatsApp Link</button>
+                <div class="status-actions">
+                    <button class="btn btn-outline" data-status="confirmed">Mark Confirmed</button>
+                    <button class="btn btn-outline" data-status="delivered">Mark Delivered</button>
+                    <button class="btn btn-outline" data-status="cancelled">Cancel</button>
+                </div>
+                <p class="detail-error" id="detailError" hidden></p>
+            </footer>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Classic script first: the message builder is shared with the checkout page -->
+    <script src="../js/whatsapp.js"></script>
+    <script type="module" src="../js/admin.js"></script>
+</body>
+</html>
