@@ -5,3 +5,6 @@ serviceAccount*.json
 *-firebase-adminsdk-*.json
 .netlify/
 .DS_Store
+
+# Netlify dev artifacts (Edge Functions Deno runtime)
+deno.lock
