@@ -177,11 +177,30 @@ document.addEventListener('DOMContentLoaded', () => {
                 })
             });
 
-            const data = await response.json().catch(() => ({}));
+            // null (not {}) when the body is not JSON — that distinction is what
+            // tells us the request never reached the order function at all.
+            const data = await response.json().catch(() => null);
 
             if (!response.ok) {
-                if (data.errors) showErrors(data.errors);
-                throw new Error(data.message || 'Could not save your order. Please try again.');
+                if (data && data.errors) showErrors(data.errors);
+
+                if (data && data.message) {
+                    // The function ran and rejected the request for a stated reason.
+                    throw new Error(data.message);
+                }
+
+                // No JSON body: nothing handled /api/create-order. Usually a plain
+                // static server with no Functions runtime (Live Server, python
+                // http.server), or a deploy where netlify.toml was not picked up.
+                console.error(
+                    'create-order returned HTTP ' + response.status +
+                    ' with a non-JSON body. The Functions runtime is probably not ' +
+                    'serving /api/* — use `netlify dev`, not a static server.'
+                );
+                throw new Error(
+                    'Order service unavailable (HTTP ' + response.status +
+                    '). Please try again in a moment or call us on 9345557536.'
+                );
             }
 
             // Order is safe in Firestore from here on.
@@ -223,7 +242,16 @@ document.addEventListener('DOMContentLoaded', () => {
             // Nothing was saved, or the save failed. Keep the cart intact so the
             // customer can simply try again.
             if (waTab && !waTab.closed) waTab.close();
-            showSubmitError(err.message || 'Something went wrong. Please try again.');
+
+            // fetch() rejects with a TypeError when the request never left the
+            // browser — offline, DNS failure, or nothing listening on the origin.
+            // "Failed to fetch" means nothing to a customer.
+            const message = (err instanceof TypeError)
+                ? 'Could not reach the shop. Check your internet connection and try again.'
+                : (err.message || 'Something went wrong. Please try again.');
+
+            console.error('Checkout failed:', err);
+            showSubmitError(message);
             placeOrderBtn.disabled = false;
             placeOrderBtn.textContent = 'PLACE ORDER';
             inFlight = false;
